@@ -7,6 +7,13 @@ import (
 	"orders-svc/internal/models"
 )
 
+type DatabaseInterface interface {
+	GetOrderByUID(ctx context.Context, orderUID string) (*models.Order, error)
+	GetAllOrders(ctx context.Context, limit int) ([]*models.Order, error)
+	CreateOrder(ctx context.Context, order *models.Order) error
+	Close() error
+}
+
 func (db *DB) GetAllOrders(ctx context.Context, limit int) ([]*models.Order, error) {
 	if limit <= 0 {
 		limit = 100

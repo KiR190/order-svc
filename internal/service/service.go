@@ -9,13 +9,20 @@ import (
 	"orders-svc/internal/models"
 )
 
+type ServiceInterface interface {
+	GetOrder(orderUID string) (*models.Order, string, time.Duration, error)
+	GetAllOrders() ([]*models.Order, error)
+	CreateOrder(order *models.Order) error
+	RestoreCacheFromDB(cache cache.CacheInterface, db database.DatabaseInterface) error
+}
+
 type Service struct {
-	cache     *cache.Cache
-	db        *database.DB
+	cache     cache.CacheInterface
+	db        database.DatabaseInterface
 	cacheSize int
 }
 
-func New(cache *cache.Cache, db *database.DB, cacheSize int) *Service {
+func New(cache cache.CacheInterface, db database.DatabaseInterface, cacheSize int) *Service {
 	return &Service{
 		cache:     cache,
 		db:        db,
@@ -66,7 +73,7 @@ func (s *Service) CreateOrder(order *models.Order) error {
 	return nil
 }
 
-func (s *Service) RestoreCacheFromDB(cache *cache.Cache, db *database.DB) error {
+func (s *Service) RestoreCacheFromDB(cache cache.CacheInterface, db database.DatabaseInterface) error {
 	ctx := context.Background()
 	orders, err := db.GetAllOrders(ctx, s.cacheSize)
 	if err != nil {

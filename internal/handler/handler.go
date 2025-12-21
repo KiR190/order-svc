@@ -4,19 +4,25 @@ import (
 	"encoding/json"
 	"net/http"
 
-	"orders-svc/internal/kafka"
 	"orders-svc/internal/models"
 	"orders-svc/internal/service"
+	"orders-svc/internal/queue"
 
+	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
 )
 
-type Handler struct {
+/*type Handler struct {
 	service  *service.Service
 	producer *kafka.Producer
+}*/
+
+type Handler struct {
+	service  service.ServiceInterface
+	producer queue.ProducerInterface
 }
 
-func NewHandler(service *service.Service, producer *kafka.Producer) *Handler {
+func NewHandler(service service.ServiceInterface, producer queue.ProducerInterface) *Handler {
 	return &Handler{
 		service:  service,
 		producer: producer,
@@ -78,4 +84,42 @@ func (h *Handler) CreateOrder(c *gin.Context) {
 		"message": "Order accepted for processing",
 		"orderId": order.OrderUID,
 	})
+}
+
+func (h *Handler) GetRouter() *gin.Engine {
+	router := gin.Default()
+	h.SetupRoutes(router)
+	return router
+}
+
+func (h *Handler) SetupRoutes(router *gin.Engine) {
+	// Настройка CORS
+	config := cors.DefaultConfig()
+	config.AllowAllOrigins = true
+	config.AllowMethods = []string{"GET", "POST"}
+	config.AllowHeaders = []string{"Origin", "Content-Type", "Accept", "Authorization"}
+
+	router.Use(cors.New(config))
+
+	// API routes
+	api := router.Group("/api")
+	{
+		api.GET("/orders", h.GetAllOrders)
+		api.GET("/order/:id", h.GetOrder)
+		api.POST("/order", h.CreateOrder)
+	}
+
+	// Static files
+	router.Static("/static", "./internal/handler/static")
+	router.GET("/", h.ServeStatic)
+}
+
+func (h *Handler) ServeStatic(c *gin.Context) {
+	c.File("./internal/handler/static/index.html")
+}
+
+func (h *Handler) Run(port string) error {
+	router := gin.Default()
+	h.SetupRoutes(router)
+	return router.Run(port)
 }

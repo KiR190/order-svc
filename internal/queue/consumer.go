@@ -1,4 +1,4 @@
-package kafka
+package queue
 
 import (
 	"context"
@@ -12,6 +12,11 @@ import (
 	"github.com/go-playground/validator/v10"
 	"github.com/segmentio/kafka-go"
 )
+
+type ConsumerInterface interface {
+	Start()
+	Close()
+}
 
 type Consumer struct {
 	reader       *kafka.Reader
@@ -32,10 +37,10 @@ func NewConsumer(brokers []string, topic string, groupID string, orderService *s
 	})
 
 	// Настройка DLQ writer для ошибочных сообщений
-	wDLQ := kafka.NewWriter(kafka.WriterConfig{
-		Brokers: brokers,
-		Topic:   topic + "-dlq",
-	})
+	wDLQ := &kafka.Writer{
+		Addr:  kafka.TCP(brokers...),
+		Topic: topic + "-dlq",
+	}
 
 	return &Consumer{
 		reader:       r,

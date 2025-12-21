@@ -5,16 +5,16 @@ import (
 	"encoding/json"
 	"log"
 
-	kafka "github.com/segmentio/kafka-go"
+	"github.com/segmentio/kafka-go"
 )
 
 func main() {
 	ctx := context.Background()
 
-	writer := kafka.NewWriter(kafka.WriterConfig{
-		Brokers: []string{"localhost:9094"},
-		Topic:   "orders",
-	})
+	writer := &kafka.Writer{
+		Addr:  kafka.TCP("localhost:9094"),
+		Topic: "orders",
+	}
 	defer writer.Close()
 
 	order := generateOrder()

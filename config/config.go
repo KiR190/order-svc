@@ -1,6 +1,7 @@
 package config
 
 import (
+	"fmt"
 	"os"
 	"strconv"
 
@@ -32,6 +33,8 @@ func Load() (*Config, error) {
 		HTTPPort:    getEnv("HTTP_PORT", ":8080"),
 		CacheSize:   cacheSize,
 	}
+
+	fmt.Println(cfg)
 
 	return cfg, nil
 }

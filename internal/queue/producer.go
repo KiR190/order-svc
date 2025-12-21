@@ -1,4 +1,4 @@
-package kafka
+package queue
 
 import (
 	"context"
@@ -6,17 +6,22 @@ import (
 	"github.com/segmentio/kafka-go"
 )
 
+type ProducerInterface interface {
+	Publish(ctx context.Context, key, value []byte) error
+	Close() error
+}
+
 type Producer struct {
 	writer *kafka.Writer
 }
 
 // Producer для отправки в Kafka по POST /order
 func NewProducer(brokers []string, topic string) *Producer {
-	w := kafka.NewWriter(kafka.WriterConfig{
-		Brokers:  brokers,
+	w := &kafka.Writer{
+		Addr:     kafka.TCP(brokers...),
 		Topic:    topic,
 		Balancer: &kafka.LeastBytes{},
-	})
+	}
 
 	return &Producer{writer: w}
 }

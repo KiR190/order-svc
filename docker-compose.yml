@@ -42,8 +42,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
     volumes:
-      - ./scripts/schema.sql:/docker-entrypoint-initdb.d/init_db.sql
-      - ./scripts/init-users.sql:/docker-entrypoint-initdb.d/init_users.sql
+      - ./migrations/001_up.sql:/docker-entrypoint-initdb.d/001_up.sql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U orders_user -d orders_db"]
       interval: 5s

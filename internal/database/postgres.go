@@ -50,8 +50,9 @@ func Connect(databaseURL string) (*DB, error) {
 	return nil, fmt.Errorf("database unavailable after 10 attempts: %v", err)
 }
 
-func (db *DB) Close() {
+func (db *DB) Close() error {
 	db.pool.Close()
+	return nil
 }
 
 func (db *DB) Ping(ctx context.Context) error {
